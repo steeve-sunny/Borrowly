@@ -24,3 +24,12 @@ Steeve Sunny - Automation
 
 
 #Our Service
+
+#How to run
+
+    git clone https://gitlab.computing.dcu.ie/garv.soni2/devopsgroupw.git
+    cd devopsgroupw
+    make test
+    make run
+
+The prototype is served at http://localhost:3000 (override with `make run PORT=4000`). Requires make and python3.
