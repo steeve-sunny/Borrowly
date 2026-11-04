@@ -33,3 +33,12 @@ Steeve Sunny - Automation
     make run
 
 The prototype is served at http://localhost:3000 (override with `make run PORT=4000`). Requires make and python3.
+
+## Run with Docker 
+Requires make and Docker (with the Compose plugin).
+
+    git clone https://gitlab.computing.dcu.ie/garv.soni2/devopsgroupw.git
+    cd devopsgroupw
+    make test    # builds the image and checks the site inside a container
+    make run     # site at http://localhost:3000 (PORT=8080 make run to change)
+    make clean   # removes containers and the database volume
