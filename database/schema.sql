@@ -10,7 +10,7 @@ DROP TABLE IF EXISTS users;
 -- Students using the app
 CREATE TABLE users (
     id         SERIAL PRIMARY KEY,
-    name       VARCHAR(35)  NOT NULL,
+    name       VARCHAR(60)  NOT NULL,
     email      VARCHAR(255) NOT NULL UNIQUE,
     created_at TIMESTAMP    NOT NULL DEFAULT NOW()
 );
@@ -19,9 +19,9 @@ CREATE TABLE users (
 CREATE TABLE items (
     id           SERIAL PRIMARY KEY,
     owner_id     INTEGER      NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    name         VARCHAR(50)  NOT NULL,
+    name         VARCHAR(80)  NOT NULL,
     description  VARCHAR(140),
-    category     VARCHAR(30)  NOT NULL,
+    category     VARCHAR(40)  NOT NULL,
     -- condition and location can be empty for now (the items API doesn't send them yet)
     condition    VARCHAR(10)
                  CHECK (condition IN ('Like new', 'Good', 'Working')),
@@ -40,13 +40,16 @@ CREATE TABLE borrow_requests (
     created_at  TIMESTAMP   NOT NULL DEFAULT NOW()
 );
 
--- When a request is approved the item is on loan returned_at stays empty until the item comes back
+-- When a request is approved the item is on loan
+-- returned_at stays empty until the item comes back
 CREATE TABLE loans (
     id          SERIAL PRIMARY KEY,
     request_id  INTEGER   NOT NULL UNIQUE REFERENCES borrow_requests(id) ON DELETE CASCADE,
     item_id     INTEGER   NOT NULL REFERENCES items(id) ON DELETE CASCADE,
     borrower_id INTEGER   NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     started_at  TIMESTAMP NOT NULL DEFAULT NOW(),
+    -- the date the item should be back by (used to show "Overdue")
+    due_date    DATE      NOT NULL,
     returned_at TIMESTAMP,
     CHECK (returned_at IS NULL OR returned_at >= started_at)
 );
