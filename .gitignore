@@ -6,3 +6,6 @@ borrow_lend_team_roles_and_skills.pdf
 node_modules/
 .env
 coverage/
+*.class
+__pycache__/
+.pytest_cache/
