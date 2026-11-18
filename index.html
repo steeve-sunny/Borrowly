@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Borrowing System</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Borrowing System</h1>
+    <p class="subtitle">Track items, check them out, and check them back in.</p>
+  </header>
+
+  <main>
+    <section class="card" aria-labelledby="add-item-heading">
+      <h2 id="add-item-heading">Add item</h2>
+      <form id="item-form" novalidate>
+        <div class="field">
+          <label for="item-name">Item name</label>
+          <input id="item-name" type="text" maxlength="80" placeholder="e.g. Projector 2" required>
+        </div>
+        <div class="field">
+          <label for="item-category">Category</label>
+          <input id="item-category" type="text" maxlength="40" placeholder="e.g. AV equipment">
+        </div>
+        <button type="submit">Add item</button>
+        <p class="message" id="item-message" role="status"></p>
+      </form>
+    </section>
+
+    <section class="card" aria-labelledby="borrow-heading">
+      <h2 id="borrow-heading">Borrow an item</h2>
+      <form id="loan-form" novalidate>
+        <div class="field">
+          <label for="loan-item">Item</label>
+          <select id="loan-item" required></select>
+        </div>
+        <div class="field">
+          <label for="borrower-name">Borrower name</label>
+          <input id="borrower-name" type="text" maxlength="60" placeholder="e.g. Alex Murphy" required>
+        </div>
+        <div class="field">
+          <label for="due-date">Due date</label>
+          <input id="due-date" type="date" required>
+        </div>
+        <button type="submit">Check out</button>
+        <p class="message" id="loan-message" role="status"></p>
+      </form>
+    </section>
+
+    <section class="card wide" aria-labelledby="items-heading">
+      <div class="section-head">
+        <h2 id="items-heading">Items</h2>
+        <div class="filter">
+          <label for="filter-status">Show</label>
+          <select id="filter-status">
+            <option value="all">All</option>
+            <option value="available">Available</option>
+            <option value="out">Checked out</option>
+          </select>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Item</th>
+              <th scope="col">Category</th>
+              <th scope="col">Status</th>
+              <th scope="col">Borrower</th>
+              <th scope="col">Due</th>
+              <th scope="col"><span class="visually-hidden">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody id="items-body"></tbody>
+        </table>
+        <p class="empty" id="items-empty" hidden>No items match this filter.</p>
+      </div>
+    </section>
+
+    <section class="card wide" aria-labelledby="history-heading">
+      <h2 id="history-heading">Loan history</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Item</th>
+              <th scope="col">Borrower</th>
+              <th scope="col">Borrowed</th>
+              <th scope="col">Due</th>
+              <th scope="col">Returned</th>
+            </tr>
+          </thead>
+          <tbody id="history-body"></tbody>
+        </table>
+        <p class="empty" id="history-empty" hidden>No loans yet.</p>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
