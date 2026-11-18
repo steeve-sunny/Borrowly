@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Borrowly | Shared equipment</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div>
+      <p class="eyebrow">DCU COMMUNITY</p>
+      <h1>Borrowly</h1>
+      <p class="subtitle">Share useful things. Keep track of what comes back.</p>
+    </div>
+    <label class="identity">Using Borrowly as
+      <select id="current-user" aria-label="Choose demo user"></select>
+    </label>
+  </header>
+
+  <main>
+    <p id="app-message" class="message" role="status" aria-live="polite"></p>
+    <section class="card" aria-labelledby="add-item-heading">
+      <h2 id="add-item-heading">List something to lend</h2>
+      <form id="item-form" class="form-row">
+        <label>Item name<input id="item-name" maxlength="80" placeholder="e.g. Projector" required></label>
+        <label>Category<input id="item-category" maxlength="40" placeholder="e.g. AV equipment" required></label>
+        <label>Description<input id="item-description" maxlength="140" placeholder="A short description" required></label>
+        <button type="submit">Add item</button>
+      </form>
+    </section>
+
+    <section class="card wide" aria-labelledby="items-heading">
+      <div class="section-head"><h2 id="items-heading">Community items</h2>
+        <label class="filter">Show <select id="filter-status"><option value="all">All</option><option value="available">Available</option><option value="out">On loan</option></select></label>
+      </div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Item</th><th>Owner</th><th>Status</th><th>Borrower</th><th>Due</th><th>Action</th></tr></thead>
+        <tbody id="items-body"></tbody>
+      </table></div>
+      <p id="items-empty" class="empty" hidden>No items match this filter.</p>
+    </section>
+
+    <div class="columns">
+      <section class="card" aria-labelledby="received-heading">
+        <h2 id="received-heading">Requests for my items</h2>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Item</th><th>From</th><th>Decision</th></tr></thead>
+          <tbody id="received-body"></tbody>
+        </table></div>
+        <p id="received-empty" class="empty" hidden>No requests to review.</p>
+      </section>
+      <section class="card" aria-labelledby="sent-heading">
+        <h2 id="sent-heading">My requests</h2>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Item</th><th>Status</th></tr></thead>
+          <tbody id="sent-body"></tbody>
+        </table></div>
+        <p id="sent-empty" class="empty" hidden>No requests yet.</p>
+      </section>
+    </div>
+
+    <section class="card wide" aria-labelledby="loans-heading">
+      <h2 id="loans-heading">My loans</h2>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Item</th><th>Role</th><th>Due</th><th>Status</th><th></th></tr></thead>
+        <tbody id="loans-body"></tbody>
+      </table></div>
+      <p id="loans-empty" class="empty" hidden>No loans yet.</p>
+    </section>
+  </main>
+  <script src="app.js" defer></script>
+</body>
+</html>
