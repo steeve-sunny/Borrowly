@@ -8,8 +8,7 @@ build:
 	$(COMPOSE) build
 
 test: build
-	$(COMPOSE) up -d --wait db
-	$(COMPOSE) run --rm -e NODE_ENV=test api npm test
+	$(COMPOSE) run --rm --no-deps -e NODE_ENV=test api npm test
 
 run: build
 	$(COMPOSE) up -d --wait
