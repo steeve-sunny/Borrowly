@@ -1,6 +1,0 @@
-node_modules/
-.env
-coverage/
-.git/
-__pycache__/
-.pytest_cache/
