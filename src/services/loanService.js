@@ -11,6 +11,9 @@ class AppError extends Error {
   }
 }
 
+// Columns returned for a loan row. due_date is text so the day can't shift with time zones.
+const LOAN_COLUMNS = 'id, request_id, item_id, borrower_id, started_at, due_date::text AS due_date, return_requested_at, returned_at';
+
 function validId(value) {
   const id = Number(value);
   return Number.isInteger(id) && id > 0 ? id : null;
@@ -174,7 +177,7 @@ function createLoanHandlers(db) {
         const loanRes = await client.query(
           `INSERT INTO loans (request_id, item_id, borrower_id, due_date)
            VALUES ($1, $2, $3, COALESCE($4::date, CURRENT_DATE + 7))
-           RETURNING id, request_id, item_id, borrower_id, started_at, due_date::text AS due_date, returned_at`,
+           RETURNING ${LOAN_COLUMNS}`,
           [requestId, r.item_id, r.borrower_id, dueDate]
         );
         loan = loanRes.rows[0];
@@ -207,7 +210,7 @@ function createLoanHandlers(db) {
       const activeOnly = req.query?.active === 'true';
       const result = await db.query(
         `SELECT l.id, l.item_id, i.name AS item_name, i.owner_id,
-                l.borrower_id, l.started_at, l.due_date::text AS due_date, l.returned_at,
+                l.borrower_id, l.started_at, l.due_date::text AS due_date, l.return_requested_at, l.returned_at,
                 (l.returned_at IS NULL AND l.due_date < CURRENT_DATE) AS overdue
            FROM loans l
            JOIN items i ON i.id = l.item_id
@@ -220,41 +223,78 @@ function createLoanHandlers(db) {
     });
   }
 
-  // PATCH /loans/:id/return   body: { user_id } - borrower or owner
-  function returnLoan(req, res) {
-    return respond(res, 200, 'Could not return loan', async () => {
+  // Returning an item takes two steps:
+  //   1. the borrower reports it (return_requested_at) - the loan stays active
+  //   2. the owner confirms they got it back (returned_at) - the item is free again
+
+  // Locks the loan and its item, and checks the loan exists and is still active.
+  async function lockActiveLoan(client, loanId) {
+    const found = await client.query(
+      `SELECT l.id, l.item_id, l.borrower_id, l.return_requested_at, l.returned_at, i.owner_id
+         FROM loans l
+         JOIN items i ON i.id = l.item_id
+        WHERE l.id = $1
+          FOR UPDATE OF l, i`,
+      [loanId]
+    );
+    if (found.rows.length === 0) throw new AppError(404, 'Loan not found');
+    const loan = found.rows[0];
+    if (loan.returned_at !== null) throw new AppError(409, 'Loan is already returned');
+    return loan;
+  }
+
+  // PATCH /loans/:id/return   body: { user_id } - borrower only: "I handed it back"
+  function requestReturn(req, res) {
+    return respond(res, 200, 'Could not report return', async () => {
       const userId = getUserId(req);
       const loanId = requireId(req.params?.id, 'Loan id');
 
       return withTransaction(async (client) => {
-        const found = await client.query(
-          `SELECT l.id, l.item_id, l.borrower_id, l.returned_at, i.owner_id
-             FROM loans l
-             JOIN items i ON i.id = l.item_id
-            WHERE l.id = $1
-              FOR UPDATE OF l, i`,
-          [loanId]
-        );
-        if (found.rows.length === 0) throw new AppError(404, 'Loan not found');
-        const l = found.rows[0];
-
-        if (userId !== l.borrower_id && userId !== l.owner_id) {
-          throw new AppError(403, 'Only the borrower or the owner can return this loan');
+        const loan = await lockActiveLoan(client, loanId);
+        if (userId !== loan.borrower_id) {
+          throw new AppError(403, 'Only the borrower can report a return');
         }
-        if (l.returned_at !== null) throw new AppError(409, 'Loan is already returned');
-
+        if (loan.return_requested_at !== null) {
+          throw new AppError(409, 'Return was already reported, waiting for the owner');
+        }
         const updated = await client.query(
-          `UPDATE loans SET returned_at = NOW() WHERE id = $1
-           RETURNING id, request_id, item_id, borrower_id, started_at, due_date::text AS due_date, returned_at`,
+          `UPDATE loans SET return_requested_at = NOW() WHERE id = $1
+           RETURNING ${LOAN_COLUMNS}`,
           [loanId]
         );
-        await client.query('UPDATE items SET is_available = TRUE WHERE id = $1', [l.item_id]);
+        return updated.rows[0]; // the item stays unavailable until the owner confirms
+      });
+    });
+  }
+
+  // PATCH /loans/:id/confirm-return   body: { user_id } - owner only: "I got it back"
+  function confirmReturn(req, res) {
+    return respond(res, 200, 'Could not confirm return', async () => {
+      const userId = getUserId(req);
+      const loanId = requireId(req.params?.id, 'Loan id');
+
+      return withTransaction(async (client) => {
+        const loan = await lockActiveLoan(client, loanId);
+        if (userId !== loan.owner_id) {
+          throw new AppError(403, 'Only the item owner can confirm a return');
+        }
+        // If the borrower never reported it, the owner can still close the loan;
+        // COALESCE fills return_requested_at because the schema requires it.
+        const updated = await client.query(
+          `UPDATE loans
+              SET return_requested_at = COALESCE(return_requested_at, NOW()),
+                  returned_at = NOW()
+            WHERE id = $1
+           RETURNING ${LOAN_COLUMNS}`,
+          [loanId]
+        );
+        await client.query('UPDATE items SET is_available = TRUE WHERE id = $1', [loan.item_id]);
         return updated.rows[0];
       });
     });
   }
 
-  return { createRequest, listRequests, approveRequest, rejectRequest, listLoans, returnLoan };
+  return { createRequest, listRequests, approveRequest, rejectRequest, listLoans, requestReturn, confirmReturn };
 }
 
 module.exports = { createLoanHandlers, AppError };
