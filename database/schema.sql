@@ -1,13 +1,8 @@
 -- Database for Borrowly 
 -- Second version, added return_requested at
 
-DROP TABLE IF EXISTS loans;
-DROP TABLE IF EXISTS borrow_requests;
-DROP TABLE IF EXISTS items;
-DROP TABLE IF EXISTS users;
-
 -- Students using the app
-CREATE TABLE users (
+CREATE TABLE IF NOT EXISTS users (
     id         SERIAL PRIMARY KEY,
     name       VARCHAR(60)  NOT NULL,
     email      VARCHAR(255) NOT NULL UNIQUE,
@@ -15,7 +10,7 @@ CREATE TABLE users (
 );
 
 -- Things people can lend out
-CREATE TABLE items (
+CREATE TABLE IF NOT EXISTS items (
     id           SERIAL PRIMARY KEY,
     owner_id     INTEGER      NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     name         VARCHAR(80)  NOT NULL,
@@ -29,7 +24,7 @@ CREATE TABLE items (
 );
 
 -- When someone asks to borrow an item
-CREATE TABLE borrow_requests (
+CREATE TABLE IF NOT EXISTS borrow_requests (
     id          SERIAL PRIMARY KEY,
     item_id     INTEGER     NOT NULL REFERENCES items(id) ON DELETE CASCADE,
     borrower_id INTEGER     NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -39,7 +34,7 @@ CREATE TABLE borrow_requests (
 );
 
 -- When a request is approved the item is on loan returned_at stays empty until the item comes back
-CREATE TABLE loans (
+CREATE TABLE IF NOT EXISTS loans (
     id          SERIAL PRIMARY KEY,
     request_id  INTEGER   NOT NULL UNIQUE REFERENCES borrow_requests(id) ON DELETE CASCADE,
     item_id     INTEGER   NOT NULL REFERENCES items(id) ON DELETE CASCADE,
@@ -49,16 +44,33 @@ CREATE TABLE loans (
     due_date    DATE      NOT NULL,
     return_requested_at TIMESTAMP,
     returned_at TIMESTAMP,
-    CHECK (return_requested_at IS NULL OR return_requested_at >= started_at),
+    CONSTRAINT loans_request_after_start
+        CHECK (return_requested_at IS NULL OR return_requested_at >= started_at),
     -- return_requested_at: borrower reports that they returned it
     -- returned at: owner confirms they received it
-    CHECK (returned_at IS NULL OR (return_requested_at IS NOT NULL AND returned_at >= return_requested_at))
+    CONSTRAINT loans_confirm_after_request
+        CHECK (returned_at IS NULL OR (return_requested_at IS NOT NULL AND returned_at >= return_requested_at))
 );
 
 -- The same item can't be lent to two people at once
-CREATE UNIQUE INDEX one_active_loan_per_item
+CREATE UNIQUE INDEX IF NOT EXISTS one_active_loan_per_item
     ON loans (item_id) WHERE returned_at IS NULL;
 
 -- Makes searching by name and category faster
-CREATE INDEX items_name_idx     ON items (LOWER(name));
-CREATE INDEX items_category_idx ON items (category);
+CREATE INDEX IF NOT EXISTS items_name_idx     ON items (LOWER(name));
+CREATE INDEX IF NOT EXISTS items_category_idx ON items (category);
+
+-- v2: two-step return
+ALTER TABLE loans ADD COLUMN IF NOT EXISTS return_requested_at TIMESTAMP;
+
+UPDATE loans
+SET return_requested_at = returned_at
+WHERE returned_at IS NOT NULL AND return_requested_at IS NULL;
+
+ALTER TABLE loans DROP CONSTRAINT IF EXISTS loans_request_after_start;
+ALTER TABLE loans ADD CONSTRAINT loans_request_after_start
+    CHECK (return_requested_at IS NULL OR return_requested_at >= started_at);
+
+ALTER TABLE loans DROP CONSTRAINT IF EXISTS loans_confirm_after_request;
+ALTER TABLE loans ADD CONSTRAINT loans_confirm_after_request
+    CHECK (returned_at IS NULL OR (return_requested_at IS NOT NULL AND returned_at >= return_requested_at));
