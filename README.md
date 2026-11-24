@@ -25,7 +25,7 @@ https://gitlab.computing.dcu.ie/garv.soni2/devopsgroupw.git
 ## Contributions
 
 **Garv Soni**  
-Created the API handlers that are: items.js and itemService.js, Integrated everyone's work, responsible for making the prototype and task allocations.
+Created the API handlers that are: items.js and itemService.js, Integrated everyone's work, responsible for making the prototype, task allocations and presentation slide creation.
 
 **Daniil Dorofeyev**  
 Created the PostgreSQL database for, updated it for the two-step return in v2 and made sure it works with the items and loans code from the rest of the team. The schema can be run again without losing data. Added test data in the seed.
