@@ -10,14 +10,15 @@ const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 const port = Number(process.env.PORT) || 3000;
 
 app.use(express.json());
-app.get('/api/health', async (_req, res) => {
+const healthCheck = async (_req, res) => {
   try {
     await pool.query('SELECT 1');
     res.json({ status: 'ok' });
   } catch (_error) {
     res.status(503).json({ status: 'unavailable' });
   }
-});
+};
+app.get(['/health', '/api/health'], healthCheck);
 app.get('/api/users', async (_req, res) => {
   try {
     const result = await pool.query('SELECT id, name FROM users ORDER BY id');
