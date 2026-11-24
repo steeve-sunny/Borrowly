@@ -12,3 +12,9 @@ coverage/
 *.class
 __pycache__/
 .pytest_cache/
+
+.env
+coverage/
+*.class
+__pycache__/
+.pytest_cache/

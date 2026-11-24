@@ -62,3 +62,11 @@ CREATE UNIQUE INDEX one_active_loan_per_item
 -- Makes searching by name and category faster
 CREATE INDEX items_name_idx     ON items (LOWER(name));
 CREATE INDEX items_category_idx ON items (category);
+
+-- Local demo identities used by the app's user selector.
+INSERT INTO users (id, name, email) VALUES
+    (1, 'Alex Owner', 'alex@example.test'),
+    (2, 'Sam Borrower', 'sam@example.test'),
+    (3, 'Taylor Student', 'taylor@example.test')
+ON CONFLICT (id) DO NOTHING;
+SELECT setval(pg_get_serial_sequence('users', 'id'), GREATEST((SELECT MAX(id) FROM users), 1));
