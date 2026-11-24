@@ -1,21 +1,24 @@
-.PHONY: build test run clean help
-
+COMPOSE ?= docker compose
 PORT ?= 3000
-SITE = prototype
+export PORT
 
-help:
-	@echo "make build | test | run | clean   (PORT=$(PORT))"
+.PHONY: build test run stop logs clean
 
 build:
-	docker compose build
+	$(COMPOSE) build
 
 test: build
-	docker compose run --rm --no-deps api sh -c 'test -s index.html && grep -qi "<html" index.html && echo "test ok: index.html exists and looks like HTML"'
+	$(COMPOSE) run --rm --no-deps -e NODE_ENV=test api npm test
 
 run: build
-	@echo "Serving at http://localhost:$(PORT)"
-	PORT=$(PORT) docker compose up
+	$(COMPOSE) up -d --wait
+	@echo "App running at http://localhost:$(PORT)"
+
+stop:
+	$(COMPOSE) down
+
+logs:
+	$(COMPOSE) logs -f
 
 clean:
-	docker compose down -v
-	rm -rf __pycache__ .pytest_cache
+	$(COMPOSE) down -v --remove-orphans

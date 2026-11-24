@@ -1,6 +1,20 @@
+# Shared project briefs
+Group project • CSC1037 • Introduction to DevOps.pdf
+borrow_lend_team_roles_and_skills.pdf
+
+# Local development files
 node_modules/
 coverage/
 .env
+.Rhistory
+
+# Build artifacts
+*.class
+__pycache__/
+.pytest_cache/
+
+.env
+coverage/
 *.class
 __pycache__/
 .pytest_cache/

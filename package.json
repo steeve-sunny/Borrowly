@@ -1,0 +1,14 @@
+{
+  "name": "borrowly",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A small shared equipment borrowing app",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "pg": "^8.13.1"
+  }
+}
