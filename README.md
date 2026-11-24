@@ -1,31 +1,43 @@
-#Names
+# DevOpsGroupW
 
-Daniil Dorofeyev A00012726
-Garv Soni A00052975
-Vladyslav Mytiuk A00013378
-Eric Breviglieri dos Santos A00082456 
-Steeve Sunny A00071924 
-
-#URL
+## Repository
 
 https://gitlab.computing.dcu.ie/garv.soni2/devopsgroupw.git
 
-#Meeting
+## Names
 
-#Rules
+- Daniil Dorofeyev – A00012726
+- Garv Soni – A00052975
+- Vladyslav Mytiuk – A00013378
+- Eric Breviglieri dos Santos – A00082456
+- Steeve Sunny – A00071924
 
-#Roles
-Daniil Dorofeyev - Containers
-Garv Soni - App
-Vladyslav Mytiuk - Tests/CI
-Eric Breviglieri dos Santos - Docs/demo 
-Steeve Sunny - Automation
+## Roles
 
+| Name | Role |
+|---|---|
+| Daniil Dorofeyev | Database Developer |
+| Garv Soni | Backend Developer |
+| Vladyslav Mytiuk | Backend Developer |
+| Eric Breviglieri dos Santos | Frontend Developer |
+| Steeve Sunny | DevOps Engineer |
 
+## Contributions
 
-#Our Service
+**Garv Soni**  
 
-#How to run
+**Daniil Dorofeyev**  
+Created the PostgreSQL database for, updated it for the two-step return in v2 and made sure it works with the items and loans code from the rest of the team. The schema can be run again without losing data. Added test data in the seed.
+
+**Vladyslav Mytiuk**  
+
+**Steeve Sunny**  
+
+**Eric Breviglieri dos Santos**  
+
+## Our Service
+
+How to run
 
     git clone https://gitlab.computing.dcu.ie/garv.soni2/devopsgroupw.git
     cd devopsgroupw
