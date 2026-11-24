@@ -2,24 +2,19 @@ stages:
   - build
   - test
 
-variables:
-  DOCKER_HOST: tcp://docker:2375
-  DOCKER_TLS_CERTDIR: ""
-
 default:
-  image: docker:27-cli
+  image: docker:27
   services:
-    - name: docker:27-dind
-      alias: docker
-      command: ["--tls=false"]
+    - docker:27-dind
   before_script:
-    - apk add --no-cache make docker-cli-compose
+    - apk add --no-cache make
+
+variables:
+  DOCKER_TLS_CERTDIR: "/certs"
 
 build:
   stage: build
   script:
-    - docker info
-    - docker compose version
     - make build
 
 test:
