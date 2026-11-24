@@ -47,6 +47,18 @@
     return localDate.toISOString().slice(0, 10);
   }
 
+  function loanAction(loan, isOwner) {
+    if (!loan || loan.returned_at) return '';
+    if (!isOwner) {
+      return loan.return_requested_at
+        ? '<span class="badge out">Awaiting owner confirmation</span>'
+        : `<button class="secondary" data-report-return="${loan.id}">Report returned</button>`;
+    }
+    return loan.return_requested_at
+      ? `<button class="secondary" data-confirm-return="${loan.id}">Confirm received</button>`
+      : '<span class="badge out">On loan</span>';
+  }
+
   async function refresh() {
     if (!selectedUserId) return;
     const [nextItems, nextReceived, nextSent, nextLoans] = await Promise.all([
@@ -77,7 +89,7 @@
           ? '<span class="badge out">Requested</span>'
           : `<button class="secondary" data-request="${item.id}">Request</button>`;
       } else if (loan && (loan.borrower_id === selectedUserId || item.owner_id === selectedUserId)) {
-        action = `<button class="secondary" data-return="${loan.id}">Mark returned</button>`;
+        action = loanAction(loan, item.owner_id === selectedUserId) || '<span>—</span>';
       }
       const status = !item.is_available
         ? '<span class="badge out">On loan</span>'
@@ -108,12 +120,13 @@
 
   function renderLoans() {
     byId('loans-body').innerHTML = loans.map((loan) => {
-      const role = loan.borrower_id === selectedUserId ? 'Borrower' : 'Owner';
+      const isBorrower = loan.borrower_id === selectedUserId;
+      const role = isBorrower ? 'Borrower' : 'Owner';
       const isActive = !loan.returned_at;
       const status = isActive && loan.overdue
         ? '<span class="badge overdue">Overdue</span>'
         : isActive ? '<span class="badge out">Active</span>' : '<span class="badge available">Returned</span>';
-      const action = isActive ? `<button class="secondary" data-return="${loan.id}">Mark returned</button>` : '';
+      const action = loanAction(loan, !isBorrower);
       return `<tr><td>${escapeHtml(loan.item_name)}</td><td>${role}</td><td>${escapeHtml(loan.due_date)}</td><td>${status}</td><td>${action}</td></tr>`;
     }).join('');
     byId('loans-empty').hidden = loans.length > 0;
@@ -159,7 +172,7 @@
   filterStatus.addEventListener('change', renderItems);
 
   document.body.addEventListener('click', async (event) => {
-    const button = event.target.closest('button[data-request],button[data-approve],button[data-reject],button[data-return]');
+    const button = event.target.closest('button[data-request],button[data-approve],button[data-reject],button[data-report-return],button[data-confirm-return]');
     if (!button) return;
     button.disabled = true;
     try {
@@ -177,11 +190,16 @@
           method: 'PATCH', body: JSON.stringify({ user_id: selectedUserId })
         });
         notify('Request declined.', 'success');
-      } else if (button.dataset.return) {
-        await api(`/api/loans/${button.dataset.return}/return`, {
+      } else if (button.dataset.reportReturn) {
+        await api(`/api/loans/${button.dataset.reportReturn}/return`, {
           method: 'PATCH', body: JSON.stringify({ user_id: selectedUserId })
         });
-        notify('Item marked as returned.', 'success');
+        notify('Return reported', 'success');
+      } else if (button.dataset.confirmReturn) {
+        await api(`/api/loans/${button.dataset.confirmReturn}/confirm-return`, {
+          method: 'PATCH', body: JSON.stringify({ user_id: selectedUserId })
+        });
+        notify('Return confirmed', 'success');
       }
       await refresh();
     } catch (error) {
