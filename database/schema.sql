@@ -1,7 +1,6 @@
--- Database for Borrowly (PostgreSQL)
--- First draft, still checking it with the team
+-- Database for Borrowly 
+-- Second version, added return_requested at
 
--- Delete old tables so the file can be run again from scratch
 DROP TABLE IF EXISTS loans;
 DROP TABLE IF EXISTS borrow_requests;
 DROP TABLE IF EXISTS items;
@@ -22,7 +21,6 @@ CREATE TABLE items (
     name         VARCHAR(80)  NOT NULL,
     description  VARCHAR(140),
     category     VARCHAR(40)  NOT NULL,
-    -- condition and location can be empty for now (the items API doesn't send them yet)
     condition    VARCHAR(10)
                  CHECK (condition IN ('Like new', 'Good', 'Working')),
     location     VARCHAR(45),
@@ -40,18 +38,21 @@ CREATE TABLE borrow_requests (
     created_at  TIMESTAMP   NOT NULL DEFAULT NOW()
 );
 
--- When a request is approved the item is on loan
--- returned_at stays empty until the item comes back
+-- When a request is approved the item is on loan returned_at stays empty until the item comes back
 CREATE TABLE loans (
     id          SERIAL PRIMARY KEY,
     request_id  INTEGER   NOT NULL UNIQUE REFERENCES borrow_requests(id) ON DELETE CASCADE,
     item_id     INTEGER   NOT NULL REFERENCES items(id) ON DELETE CASCADE,
     borrower_id INTEGER   NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     started_at  TIMESTAMP NOT NULL DEFAULT NOW(),
-    -- the date the item should be back by (used to show "Overdue")
+    -- the date the item should be back by 
     due_date    DATE      NOT NULL,
+    return_requested_at TIMESTAMP,
     returned_at TIMESTAMP,
-    CHECK (returned_at IS NULL OR returned_at >= started_at)
+    CHECK (return_requested_at IS NULL OR return_requested_at >= started_at),
+    -- return_requested_at: borrower reports that they returned it
+    -- returned at: owner confirms they received it
+    CHECK (returned_at IS NULL OR (return_requested_at IS NOT NULL AND returned_at >= return_requested_at))
 );
 
 -- The same item can't be lent to two people at once

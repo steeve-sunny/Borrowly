@@ -7,7 +7,9 @@ function createLoansRouter(db) {
   const router = express.Router();
 
   router.get('/loans', handlers.listLoans);
-  router.patch('/loans/:id/return', handlers.returnLoan);
+  // Step 1: the borrower reports the item is back. Step 2: the owner confirms it.
+  router.patch('/loans/:id/return', handlers.requestReturn);
+  router.patch('/loans/:id/confirm-return', handlers.confirmReturn);
 
   return router;
 }
