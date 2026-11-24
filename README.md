@@ -33,6 +33,7 @@ Created the PostgreSQL database for, updated it for the two-step return in v2 an
 **Vladyslav Mytiuk**  
 
 **Steeve Sunny**  
+I wrote the  Dockerfile, Makefile, docker-compose.yml, GitLab CI pipeline and fixed a CI failure, also tested that the data survives a restart and that a fresh clone runs.
 
 **Eric Breviglieri dos Santos**  
 
