@@ -35,7 +35,7 @@ Created the PostgreSQL database for, updated it for the two-step return in v2 an
 **Steeve Sunny**  
 
 **Eric Breviglieri dos Santos**  
-
+Created the index.html, style.css and app.js
 ## Our Service
 
 How to run
