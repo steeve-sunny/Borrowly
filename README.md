@@ -29,7 +29,7 @@ Created the API handlers that are: items.js and itemService.js, Integrated every
 Used ChatGpt for research and review for Understanding Node JS.
 
 **Daniil Dorofeyev**  
-Created the SQL database for, updated it for the two-step return in v2 and made sure it works with the items and loans code from the rest of the team. The schema can be run again without losing data. Added test data in the seed. Used Claude for SQL research and review.
+Created the SQL database: 01-schema.sql, 02-seed.sql, updated it for the two-step return and made sure it works with the items and loans code from the rest of the team. Used Claude for SQL research and review.
 
 **Vladyslav Mytiuk**  
 Backend for requests, approvals, loans and two-step returns, plus the unit tests for them. Claude to get idea of the structure and rewiew.
