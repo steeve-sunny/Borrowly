@@ -34,7 +34,7 @@ Created the PostgreSQL database for, updated it for the two-step return in v2 an
 Backend for requests, approvals, loans and two-step returns, plus the unit tests for them.
 
 **Steeve Sunny**  
-I wrote the  Dockerfile, Makefile, docker-compose.yml, GitLab CI pipeline and fixed a CI failure, also tested that the data survives a restart and that a fresh clone runs.
+I wrote the Dockerfile, Makefile(make, build, test, etc), docker-compose.yml, GitLab CI pipeline and fixed a CI failure, also tested that the data survives a restart and that a fresh clone runs.
 
 **Eric Breviglieri dos Santos**  
 Created the index.html, style.css and app.js
