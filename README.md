@@ -2,7 +2,7 @@
 
 ## Repository
 
-https://gitlab.computing.dcu.ie/garv.soni2/devopsgroupw.git
+https://gitlab.computing.dcu.ie/devops-group-w/devopsgroupw.git
 
 ## Names
 
