@@ -1,16 +1,15 @@
 # DevOpsGroupW
 
-## Repository
-
-https://gitlab.computing.dcu.ie/devops-group-w/devopsgroupw.git
+## Changes Needed to make:
+Need to change the CI/CD file because build it on Gitlab for DCU group project
 
 ## Names
 
-- Daniil Dorofeyev – A00012726
-- Garv Soni – A00052975
-- Vladyslav Mytiuk – A00013378
-- Eric Breviglieri dos Santos – A00082456
-- Steeve Sunny – A00071924
+- Daniil Dorofeyev 
+- Garv Soni 
+- Vladyslav Mytiuk 
+- Eric Breviglieri dos Santos
+- Steeve Sunny 
 
 ## Roles
 
