@@ -43,8 +43,8 @@ Created the index.html, style.css and app.js. Used Claude for research and revie
 
 How to run
 
-    git clone https://gitlab.computing.dcu.ie/garv.soni2/devopsgroupw.git
-    cd devopsgroupw
+    git clone https://github.com/steeve-sunny/Borrowly.git
+    cd Borrowly
     make test
     make run
 
@@ -53,8 +53,8 @@ The prototype is served at http://localhost:3000 (override with `make run PORT=4
 ## Run with Docker 
 Requires make and Docker (with the Compose plugin).
 
-    git clone https://gitlab.computing.dcu.ie/garv.soni2/devopsgroupw.git
-    cd devopsgroupw
+    git clone https://github.com/steeve-sunny/Borrowly.git
+    cd Borrowly
     make test    # builds the image and checks the site inside a container
     make run     # site at http://localhost:3000 (PORT=8080 make run to change)
     make clean   # removes containers and the database volume
